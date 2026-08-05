@@ -101,14 +101,15 @@ export default function LedgerScreen() {
     return () => subscription.remove();
   }, [selectionMode]);
 
-    const deleteSelectedItems = () => {
+  const deleteSelectedItems = () => {
     const totalCount = selectedLedgerIds.length + selectedFolderIds.length;
+    const requiresAuth = selectedFolderIds.length > 0 || selectedLedgerIds.length > 5;
     showAlert({
       title: 'Delete Selected?',
       message: `Are you sure you want to permanently delete ${totalCount} items? (Folders will delete all their contents too)`,
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: requiresAuth,
       onConfirm: () => {
         selectedLedgerIds.forEach(id => deleteLedger(id));
         selectedFolderIds.forEach(id => deleteFolder(id));

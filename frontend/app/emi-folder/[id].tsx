@@ -66,7 +66,7 @@ export default function EmiFolderScreen() {
       message: 'Are you sure you want to permanently delete this calculation receipt?',
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: false,
       onConfirm: () => {
         deleteEmi(emiId);
         setSelectedEmi(null);
@@ -121,7 +121,7 @@ export default function EmiFolderScreen() {
       message: `Are you sure you want to delete ${selectedEmiIds.length} EMIs?`,
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: selectedEmiIds.length > 5,
       onConfirm: () => {
         selectedEmiIds.forEach(i => deleteEmi(i));
         exitSelection();

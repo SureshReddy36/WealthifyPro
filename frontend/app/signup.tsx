@@ -86,9 +86,14 @@ export default function SignupScreen() {
   return (
     <KeyboardAvoidingView 
       style={{ flex: 1, backgroundColor: theme.colors.background }} 
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
     >
-      <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
+      <ScrollView 
+        contentContainerStyle={styles.scrollContainer} 
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         
         <View style={styles.headerContainer}>
           <View style={[styles.logoPlaceholder, { backgroundColor: theme.colors.primaryContainer, overflow: 'hidden' }]}>
@@ -183,9 +188,9 @@ export default function SignupScreen() {
 const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
-    padding: 24,
-    justifyContent: 'center',
-    paddingVertical: 40,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 100,
   },
   headerContainer: {
     alignItems: 'center',

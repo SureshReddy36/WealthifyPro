@@ -59,7 +59,7 @@ export const useAuthStore = create<AuthState>()(
         useNoteStore.setState({ folders: [], notes: [] });
         useLedgerStore.setState({ folders: [], ledgers: [] });
         useEmiStore.setState({ folders: [], emis: [] });
-        useSyncStore.setState({ status: 'idle', lastSyncedAt: null });
+        useSyncStore.setState({ syncStatus: 'idle', lastSyncTime: null });
       },
       updateUser: (user) => set({ user }),
     }),

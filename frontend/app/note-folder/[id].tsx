@@ -50,7 +50,7 @@ export default function NoteFolderScreen() {
       message: 'Are you sure you want to permanently delete this note?',
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: false,
       onConfirm: () => {
         cancelNoteNotification(noteId); // stop daily reminder
         deleteNote(noteId);
@@ -133,7 +133,7 @@ export default function NoteFolderScreen() {
       message: `Are you sure you want to delete ${selectedNoteIds.length} notes?`,
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: selectedNoteIds.length > 5,
       onConfirm: () => {
         selectedNoteIds.forEach(id => {
           cancelNoteNotification(id); // stop daily reminder

@@ -203,7 +203,7 @@ export default function SettingsScreen() {
             title="How to use WealthifyPro"
             description="Quick guide for Notes, Ledger & EMI"
             left={props => <List.Icon {...props} icon="help-circle" />}
-            onPress={() => router.push('/tutorial')}
+            onPress={() => router.push('/tutorial' as any)}
           />
           <List.Item
             title="Check for Updates"

@@ -334,14 +334,15 @@ export default function NotesScreen() {
     return () => subscription.remove();
   }, [selectionMode]);
 
-    const deleteSelectedItems = () => {
+  const deleteSelectedItems = () => {
     const totalCount = selectedNoteIds.length + selectedFolderIds.length;
+    const requiresAuth = selectedFolderIds.length > 0 || selectedNoteIds.length > 5;
     showAlert({
       title: 'Delete Selected?',
       message: `Are you sure you want to permanently delete ${totalCount} items? (Folders will delete all their contents too)`,
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: requiresAuth,
       onConfirm: () => {
         selectedNoteIds.forEach(id => deleteNote(id));
         selectedFolderIds.forEach(id => deleteFolder(id));
@@ -556,7 +557,7 @@ export default function NotesScreen() {
                           message: 'Are you sure you want to permanently delete this note?',
                           showCancel: true,
                           confirmText: 'Delete',
-                          requireAuth: true,
+                          requireAuth: false,
                           onConfirm: () => {
                             cancelNoteNotification(noteId);
                             deleteNote(noteId);

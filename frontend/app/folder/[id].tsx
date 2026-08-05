@@ -66,7 +66,7 @@ export default function FolderScreen() {
       message: 'Are you sure you want to permanently delete this calculation receipt?',
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: false,
       onConfirm: () => {
         deleteLedger(ledgerId);
         setSelectedLedger(null);
@@ -121,7 +121,7 @@ export default function FolderScreen() {
       message: `Are you sure you want to delete ${selectedLedgerIds.length} ledgers?`,
       showCancel: true,
       confirmText: 'Delete',
-      requireAuth: true,
+      requireAuth: selectedLedgerIds.length > 5,
       onConfirm: () => {
         selectedLedgerIds.forEach(id => deleteLedger(id));
         exitSelection();
