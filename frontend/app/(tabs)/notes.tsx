@@ -27,8 +27,12 @@ interface ParsedNote {
 export default function NotesScreen() {
   const theme = useTheme();
   const user = useAuthStore(state => state.user);
-  const { folders, notes: allNotes, addFolder, renameFolder, deleteFolder, deleteNote } = useNoteStore();
+  const { folders, notes: allNotes, addFolder, renameFolder, deleteFolder, deleteNote, checkAndProcessAutoRenewals, settleAndRenewNote, undoRenewal } = useNoteStore();
   
+  useEffect(() => {
+    checkAndProcessAutoRenewals();
+  }, []);
+
   const [dialogVisible, setDialogVisible] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
@@ -550,30 +554,54 @@ export default function NotesScreen() {
                         key={note.id} 
                         note={note} 
                         folderName={folderName}
-                      onEdit={selectionMode ? undefined : handleEditNote}
-                      onDelete={selectionMode ? undefined : ((noteId) => {
-                        showAlert({
-                          title: 'Delete Note?',
-                          message: 'Are you sure you want to permanently delete this note?',
-                          showCancel: true,
-                          confirmText: 'Delete',
-                          requireAuth: false,
-                          onConfirm: () => {
-                            cancelNoteNotification(noteId);
-                            deleteNote(noteId);
-                            hideAlert();
+                        onEdit={selectionMode ? undefined : handleEditNote}
+                        onSettleAndRenew={selectionMode ? undefined : ((noteId) => {
+                          showAlert({
+                            title: 'Settle & Renew Now?',
+                            message: 'This will mark the current cycle as settled and start a brand new cycle from today.',
+                            showCancel: true,
+                            confirmText: 'Renew Now',
+                            onConfirm: () => {
+                              settleAndRenewNote(noteId);
+                              hideAlert();
+                            }
+                          });
+                        })}
+                        onUndoRenewal={selectionMode ? undefined : ((noteId) => {
+                          showAlert({
+                            title: 'Undo Auto-Renewal?',
+                            message: 'This will revert the note back to its original amount and mark it as settled/paid.',
+                            showCancel: true,
+                            confirmText: 'Undo & Settle',
+                            onConfirm: () => {
+                              undoRenewal(noteId);
+                              hideAlert();
+                            }
+                          });
+                        })}
+                        onDelete={selectionMode ? undefined : ((noteId) => {
+                          showAlert({
+                            title: 'Delete Note?',
+                            message: 'Are you sure you want to permanently delete this note?',
+                            showCancel: true,
+                            confirmText: 'Delete',
+                            requireAuth: false,
+                            onConfirm: () => {
+                              cancelNoteNotification(noteId);
+                              deleteNote(noteId);
+                              hideAlert();
+                            }
+                          });
+                        })} 
+                        selected={selectedNoteIds.includes(note.id)}
+                        selectionMode={selectionMode}
+                        onPress={() => {
+                          if (selectionMode) {
+                            handleToggleSelection(note.id);
                           }
-                        });
-                      })} 
-                      selected={selectedNoteIds.includes(note.id)}
-                      selectionMode={selectionMode}
-                      onPress={() => {
-                        if (selectionMode) {
-                          handleToggleSelection(note.id);
-                        }
-                      }}
-                      onLongPress={() => handleLongPress(note.id)}
-                    />
+                        }}
+                        onLongPress={() => handleLongPress(note.id)}
+                      />
                   );
                 })}
                 </View>

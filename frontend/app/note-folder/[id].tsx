@@ -14,11 +14,12 @@ export default function NoteFolderScreen() {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    checkAndProcessAutoRenewals();
     const t = setTimeout(() => setIsReady(true), 300);
     return () => clearTimeout(t);
   }, []);
   
-  const { folders, notes: allNotes, deleteNote, deleteFolder } = useNoteStore();
+  const { folders, notes: allNotes, deleteNote, deleteFolder, checkAndProcessAutoRenewals, settleAndRenewNote, undoRenewal } = useNoteStore();
   const folder = folders.find(f => f.id === id);
   const notes = allNotes.filter(n => n.folderId === id);
 
@@ -258,6 +259,30 @@ export default function NoteFolderScreen() {
               note={note} 
               onDelete={selectionMode ? undefined : handleDeleteNote} 
               onEdit={selectionMode ? undefined : handleEditNote} 
+              onSettleAndRenew={selectionMode ? undefined : ((noteId) => {
+                showAlert({
+                  title: 'Settle & Renew Now?',
+                  message: 'This will mark the current cycle as settled and start a brand new cycle from today.',
+                  showCancel: true,
+                  confirmText: 'Renew Now',
+                  onConfirm: () => {
+                    settleAndRenewNote(noteId);
+                    hideAlert();
+                  }
+                });
+              })}
+              onUndoRenewal={selectionMode ? undefined : ((noteId) => {
+                showAlert({
+                  title: 'Undo Auto-Renewal?',
+                  message: 'This will revert the note back to its original amount and mark it as settled/paid.',
+                  showCancel: true,
+                  confirmText: 'Undo & Settle',
+                  onConfirm: () => {
+                    undoRenewal(noteId);
+                    hideAlert();
+                  }
+                });
+              })}
               selected={selectedNoteIds.includes(note.id)}
               selectionMode={selectionMode}
               onPress={() => {

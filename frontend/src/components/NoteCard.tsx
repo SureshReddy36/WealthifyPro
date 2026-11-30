@@ -10,13 +10,15 @@ interface NoteCardProps {
   folderName?: string;
   onDelete?: (id: string) => void;
   onEdit?: (id: string) => void;
+  onSettleAndRenew?: (id: string) => void;
+  onUndoRenewal?: (id: string) => void;
   selected?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
   selectionMode?: boolean;
 }
 
-export default function NoteCard({ note, folderName, onDelete, onEdit, selected, onPress, onLongPress, selectionMode }: NoteCardProps) {
+export default function NoteCard({ note, folderName, onDelete, onEdit, onSettleAndRenew, onUndoRenewal, selected, onPress, onLongPress, selectionMode }: NoteCardProps) {
   const theme = useTheme();
 
   // Calculate days remaining
@@ -100,16 +102,35 @@ export default function NoteCard({ note, folderName, onDelete, onEdit, selected,
               </Text>
             </View>
           ) : (
-            <View style={[
-              styles.pill, 
-              { backgroundColor: isOverdue ? 'rgba(239, 68, 68, 0.15)' : 'rgba(124, 58, 237, 0.15)' }
-            ]}>
-              <Text style={[
-                styles.pillText, 
-                { color: isOverdue ? '#EF4444' : theme.colors.primary }
+            <View style={{ flexDirection: 'column', gap: 4, marginTop: 8 }}>
+              <View style={[
+                styles.pill, 
+                { backgroundColor: isOverdue ? 'rgba(239, 68, 68, 0.15)' : 'rgba(124, 58, 237, 0.15)', marginTop: 0 }
               ]}>
-                {isOverdue ? `${Math.abs(diffDays)} days overdue` : `${diffDays} days remaining`}
-              </Text>
+                <Text style={[
+                  styles.pillText, 
+                  { color: isOverdue ? '#EF4444' : theme.colors.primary }
+                ]}>
+                  {isOverdue ? `${Math.abs(diffDays)} days overdue` : `${diffDays} days remaining`}
+                </Text>
+              </View>
+
+              {note.autoRenew && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+                  <View style={[styles.pill, { backgroundColor: 'rgba(59, 130, 246, 0.15)', marginTop: 0 }]}>
+                    <Text style={[styles.pillText, { color: '#3B82F6' }]}>
+                      🔄 Auto-Renews {note.renewalCount && note.renewalCount > 0 ? `(Cycle #${note.renewalCount + 1})` : ''}
+                    </Text>
+                  </View>
+                  {note.autoRenewType === 'compound' && (
+                    <View style={[styles.pill, { backgroundColor: 'rgba(245, 158, 11, 0.15)', marginTop: 0 }]}>
+                      <Text style={[styles.pillText, { color: '#F59E0B' }]}>
+                        📈 Compound
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
             </View>
           )}
         </View>
@@ -117,6 +138,24 @@ export default function NoteCard({ note, folderName, onDelete, onEdit, selected,
         {/* Right Actions */}
         {!selectionMode && (
           <View style={styles.actions}>
+            {note.autoRenew && !note.isGiven && onSettleAndRenew && (
+              <IconButton
+                icon="autorenew"
+                size={20}
+                iconColor="#3B82F6"
+                style={[styles.iconBtn, { backgroundColor: 'rgba(59, 130, 246, 0.15)' }]}
+                onPress={() => onSettleAndRenew(note.id)}
+              />
+            )}
+            {note.renewalCount && note.renewalCount > 0 && note.isGiven && onUndoRenewal && (
+              <IconButton
+                icon="undo-variant"
+                size={20}
+                iconColor="#F59E0B"
+                style={[styles.iconBtn, { backgroundColor: 'rgba(245, 158, 11, 0.15)' }]}
+                onPress={() => onUndoRenewal(note.id)}
+              />
+            )}
             {onEdit && (
               <IconButton
                 icon="pencil"

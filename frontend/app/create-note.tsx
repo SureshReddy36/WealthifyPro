@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { Text, TextInput, Button, SegmentedButtons, useTheme, Menu, IconButton, Portal, Modal, List, Appbar } from 'react-native-paper';
+import { Text, TextInput, Button, SegmentedButtons, useTheme, Menu, IconButton, Portal, Modal, List, Appbar, Switch } from 'react-native-paper';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { DatePickerModal } from 'react-native-paper-dates';
 import { useNoteStore } from '@/store/noteStore';
@@ -19,6 +19,12 @@ export default function CreateNoteScreen() {
   const [durationType, setDurationType] = useState('days');
   const [duration, setDuration] = useState('');
 
+  // Auto-Renew State
+  const [autoRenew, setAutoRenew] = useState(false);
+  const [autoRenewType, setAutoRenewType] = useState<'same' | 'custom_days' | 'compound'>('same');
+  const [autoRenewDays, setAutoRenewDays] = useState('');
+  const [autoRenewRate, setAutoRenewRate] = useState('2');
+
   // Pre-fill state if we are editing an existing note
   useEffect(() => {
     if (editNoteId) {
@@ -30,6 +36,10 @@ export default function CreateNoteScreen() {
         setStartDate(new Date(existingNote.startDate));
         setDurationType(existingNote.durationType);
         setDuration(existingNote.duration.toString());
+        if (existingNote.autoRenew !== undefined) setAutoRenew(existingNote.autoRenew);
+        if (existingNote.autoRenewType) setAutoRenewType(existingNote.autoRenewType);
+        if (existingNote.autoRenewDays) setAutoRenewDays(existingNote.autoRenewDays.toString());
+        if (existingNote.autoRenewRate) setAutoRenewRate(existingNote.autoRenewRate.toString());
       }
     }
   }, [editNoteId, notes]);
@@ -95,6 +105,10 @@ export default function CreateNoteScreen() {
       duration: numDuration,
       endDate: calculatedEndDate ? calculatedEndDate.getTime() : 0,
       reminderDate: calculatedReminderDate ? calculatedReminderDate.getTime() : 0,
+      autoRenew: autoRenew,
+      autoRenewType: autoRenew ? autoRenewType : undefined,
+      autoRenewDays: autoRenew && autoRenewType === 'custom_days' ? (parseFloat(autoRenewDays) || numDuration) : undefined,
+      autoRenewRate: autoRenew && autoRenewType === 'compound' ? (parseFloat(autoRenewRate) || 2) : undefined,
     };
 
     if (editNoteId) {
@@ -152,12 +166,12 @@ export default function CreateNoteScreen() {
         />
 
         <Text variant="labelLarge" style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
-          Amount *
+          Amount (₹) *
         </Text>
         <TextInput
           mode="flat"
           keyboardType="numeric"
-          placeholder="0.00"
+          placeholder="e.g., 5000"
           value={amount}
           onChangeText={setAmount}
           style={styles.input}
@@ -172,7 +186,7 @@ export default function CreateNoteScreen() {
               mode="flat"
               value={selectedFolderName}
               style={styles.input}
-              right={<TextInput.Icon icon="chevron-down" />}
+              right={<TextInput.Icon icon="folder-outline" />}
             />
           </View>
         </TouchableOpacity>
@@ -233,6 +247,71 @@ export default function CreateNoteScreen() {
             </Text>
           </View>
         )}
+
+        {/* Auto-Renew Section */}
+        <View style={{ backgroundColor: theme.colors.surface, padding: 16, borderRadius: 12, marginBottom: 20, borderWidth: 1, borderColor: autoRenew ? theme.colors.primary : 'transparent' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text variant="titleMedium" style={{ fontWeight: 'bold', color: theme.colors.onSurface }}>
+                🔄 Auto-Renew on Expiry
+              </Text>
+              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginTop: 2 }}>
+                Automatically extend note when maturity date is reached
+              </Text>
+            </View>
+            <Switch value={autoRenew} onValueChange={setAutoRenew} color={theme.colors.primary} />
+          </View>
+
+          {autoRenew && (
+            <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: theme.colors.surfaceVariant }}>
+              <Text variant="labelMedium" style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
+                Renewal Mode
+              </Text>
+              <SegmentedButtons
+                value={autoRenewType}
+                onValueChange={(v) => setAutoRenewType(v as any)}
+                buttons={[
+                  { value: 'same', label: 'Same Tenure' },
+                  { value: 'custom_days', label: '+N Days' },
+                  { value: 'compound', label: 'Compound' },
+                ]}
+                style={{ marginBottom: 16 }}
+              />
+
+              {autoRenewType === 'custom_days' && (
+                <View>
+                  <Text variant="labelMedium" style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
+                    Extension Days per Cycle
+                  </Text>
+                  <TextInput
+                    mode="flat"
+                    keyboardType="numeric"
+                    placeholder="e.g., 30"
+                    value={autoRenewDays}
+                    onChangeText={setAutoRenewDays}
+                    style={styles.input}
+                  />
+                </View>
+              )}
+
+              {autoRenewType === 'compound' && (
+                <View>
+                  <Text variant="labelMedium" style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
+                    Monthly Interest Rate % (compounded on renewal)
+                  </Text>
+                  <TextInput
+                    mode="flat"
+                    keyboardType="numeric"
+                    placeholder="e.g., 2"
+                    value={autoRenewRate}
+                    onChangeText={setAutoRenewRate}
+                    style={styles.input}
+                  />
+                </View>
+              )}
+            </View>
+          )}
+        </View>
 
         <Button 
           mode="contained" 

@@ -7,13 +7,14 @@ import { useEffect } from 'react';
 import * as Updates from 'expo-updates';
 import { useDueNotifications, setupNotificationChannel } from '@/hooks/useDueNotifications';
 import AppLockGuard from '@/components/AppLockGuard';
+import BackendConnectionGuard from '@/components/BackendConnectionGuard';
 import CustomAlert from '@/components/CustomAlert';
 import { useAlertStore } from '@/store/alertStore';
 import { useNoteStore } from '@/store/noteStore';
 import { useLedgerStore } from '@/store/ledgerStore';
 import { useEmiStore } from '@/store/emiStore';
 import { useSyncStore } from '@/store/syncStore';
-import { api } from '@/store/authStore';
+import { api, useAuthStore } from '@/store/authStore';
 
 function GlobalAlert() {
   const alertState = useAlertStore();
@@ -46,6 +47,8 @@ function useAutoSync() {
     const syncData = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
+        if (!useAuthStore.getState().isAuthenticated) return;
+
         const notesState = useNoteStore.getState();
         const ledgerState = useLedgerStore.getState();
         const emiState = useEmiStore.getState();
@@ -162,6 +165,7 @@ export default function RootLayout() {
           <AppInitializer />
           <GlobalAlert />
           <StatusBar style={appTheme.dark ? "light" : "dark"} />
+          <BackendConnectionGuard>
           <AppLockGuard>
           <Stack screenOptions={{ 
             headerShown: false,
@@ -238,6 +242,7 @@ export default function RootLayout() {
             />
           </Stack>
           </AppLockGuard>
+          </BackendConnectionGuard>
         </PaperProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
