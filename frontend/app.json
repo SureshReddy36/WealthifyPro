@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "WealthifyPro",
-    "slug": "wealthifypro-jqnbeqzbbhkmtfmp9c5kb",
+    "slug": "wealthifypro",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/favicon.png",
@@ -48,15 +48,15 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "8214b278-091c-4963-ac6d-9e6c896ad016"
+        "projectId": "21bdd694-10e7-4be3-841c-1b564faf63ff"
       }
     },
-    "owner": "sureshsekhar27",
+    "owner": "sureshreddy36",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/8214b278-091c-4963-ac6d-9e6c896ad016"
+      "url": "https://u.expo.dev/21bdd694-10e7-4be3-841c-1b564faf63ff"
     }
   }
 }
