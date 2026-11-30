@@ -75,7 +75,7 @@ export default function TutorialScreen() {
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, lineHeight: 22 }}>
             • <Text style={{ fontWeight: 'bold' }}>Cloud Sync:</Text> Everything is automatically backed up to the cloud. You can also trigger a manual sync in Settings.{"\n"}
             • <Text style={{ fontWeight: 'bold' }}>App Lock:</Text> Enable App Lock in Settings to require a Fingerprint or PIN to open the app.{"\n"}
-            • <Text style={{ fontWeight: 'bold' }}>Data Deletion:</Text> Any destructive action (deleting a folder or account) requires your device's Security PIN to prevent accidental loss.
+            • <Text style={{ fontWeight: 'bold' }}>Data Deletion:</Text> Any destructive action (deleting a folder or account) requires your device&apos;s Security PIN to prevent accidental loss.
           </Text>
         </Surface>
 

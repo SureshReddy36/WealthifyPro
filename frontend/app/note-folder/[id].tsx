@@ -12,16 +12,15 @@ export default function NoteFolderScreen() {
   const theme = useTheme();
   
   const [isReady, setIsReady] = useState(false);
+  const { folders, notes: allNotes, deleteNote, deleteFolder, checkAndProcessAutoRenewals, settleAndRenewNote, undoRenewal } = useNoteStore();
+  const folder = folders.find(f => f.id === id);
+  const notes = allNotes.filter(n => n.folderId === id);
 
   useEffect(() => {
     checkAndProcessAutoRenewals();
     const t = setTimeout(() => setIsReady(true), 300);
     return () => clearTimeout(t);
   }, []);
-  
-  const { folders, notes: allNotes, deleteNote, deleteFolder, checkAndProcessAutoRenewals, settleAndRenewNote, undoRenewal } = useNoteStore();
-  const folder = folders.find(f => f.id === id);
-  const notes = allNotes.filter(n => n.folderId === id);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchActive, setIsSearchActive] = useState(false);
@@ -75,6 +74,27 @@ export default function NoteFolderScreen() {
     });
   };
 
+  // Multi-select State
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedNoteIds, setSelectedNoteIds] = useState<string[]>([]);
+
+  const exitSelection = () => {
+    setSelectionMode(false);
+    setSelectedNoteIds([]);
+  };
+
+  useEffect(() => {
+    const onBackPress = () => {
+      if (selectionMode) {
+        exitSelection();
+        return true;
+      }
+      return false;
+    };
+    const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    return () => subscription.remove();
+  }, [selectionMode]);
+
   if (!folder) {
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
@@ -87,10 +107,6 @@ export default function NoteFolderScreen() {
   const handleEditNote = (noteId: string) => {
     router.push({ pathname: '/create-note', params: { editNoteId: noteId } } as any);
   };
-
-  // Multi-select State
-  const [selectionMode, setSelectionMode] = useState(false);
-  const [selectedNoteIds, setSelectedNoteIds] = useState<string[]>([]);
 
   const handleLongPress = (noteId: string) => {
     if (!selectionMode) {
@@ -110,23 +126,6 @@ export default function NoteFolderScreen() {
       }
     }
   };
-
-  const exitSelection = () => {
-    setSelectionMode(false);
-    setSelectedNoteIds([]);
-  };
-
-  useEffect(() => {
-    const onBackPress = () => {
-      if (selectionMode) {
-        exitSelection();
-        return true;
-      }
-      return false;
-    };
-    const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-    return () => subscription.remove();
-  }, [selectionMode]);
 
   const deleteSelectedNotes = () => {
     showAlert({

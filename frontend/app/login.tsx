@@ -175,7 +175,7 @@ export default function LoginScreen() {
         </Surface>
 
         <View style={styles.footerContainer}>
-          <Text variant="bodyLarge" style={{ color: theme.colors.onSurfaceVariant }}>Don't have an account? </Text>
+          <Text variant="bodyLarge" style={{ color: theme.colors.onSurfaceVariant }}>Don&apos;t have an account? </Text>
           <TouchableOpacity onPress={() => router.push('/signup')}>
             <Text variant="bodyLarge" style={{ color: theme.colors.primary, fontWeight: 'bold' }}>Sign Up</Text>
           </TouchableOpacity>

@@ -49,7 +49,10 @@ export default function AppLockGuard({ children }: { children: React.ReactNode }
   };
 
   useEffect(() => {
-    checkLock();
+    const runCheck = () => {
+      void checkLock();
+    };
+    runCheck();
 
     let lastBackgroundTime: number | null = null;
 
@@ -62,11 +65,11 @@ export default function AppLockGuard({ children }: { children: React.ReactNode }
         if (lastBackgroundTime) {
           const timeAway = Date.now() - lastBackgroundTime;
           if (timeAway > 45 * 1000) { // 45 seconds
-            checkLock();
+            runCheck();
           }
           lastBackgroundTime = null;
         } else {
-          checkLock();
+          runCheck();
         }
       }
     });

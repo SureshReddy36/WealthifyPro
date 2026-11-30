@@ -1,5 +1,5 @@
-import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { Text, List, Switch, useTheme, Appbar, Surface } from 'react-native-paper';
+import { View, StyleSheet, ScrollView, Platform } from 'react-native';
+import { List, Switch, useTheme, Appbar } from 'react-native-paper';
 import { useState, useEffect } from 'react';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,6 +14,16 @@ import { api } from '@/store/authStore';
 import * as Linking from 'expo-linking';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Updates from 'expo-updates';
+import * as DocumentPicker from 'expo-document-picker';
+import * as Sharing from 'expo-sharing';
+import {
+  cacheDirectory,
+  documentDirectory,
+  EncodingType,
+  readAsStringAsync,
+  StorageAccessFramework,
+  writeAsStringAsync,
+} from 'expo-file-system/legacy';
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -100,6 +110,159 @@ export default function SettingsScreen() {
     }
   };
 
+  const handleLocalBackup = async () => {
+    try {
+      const notesState = useNoteStore.getState();
+      const ledgerState = useLedgerStore.getState();
+      const emiState = useEmiStore.getState();
+
+      const backupPayload = {
+        app: 'WealthifyPro',
+        backupVersion: 1,
+        createdAt: new Date().toISOString(),
+        data: {
+          notes: { folders: notesState.folders, notes: notesState.notes },
+          ledgers: { folders: ledgerState.folders, ledgers: ledgerState.ledgers },
+          emis: { folders: emiState.folders, emis: emiState.emis },
+        },
+      };
+
+      const jsonContent = JSON.stringify(backupPayload, null, 2);
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const fileName = `wealthifypro-backup-${dateStamp}.json`;
+
+      if (Platform.OS === 'web') {
+        const blob = new Blob([jsonContent], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        URL.revokeObjectURL(url);
+        showAlert({ title: 'Backup Created', message: `Downloaded ${fileName}.` });
+        return;
+      }
+
+      if (Platform.OS === 'android') {
+        const permissions = await StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permissions.granted) return;
+
+        const savedUri = await StorageAccessFramework.createFileAsync(
+          permissions.directoryUri,
+          fileName,
+          'application/json'
+        );
+        await writeAsStringAsync(savedUri, jsonContent, { encoding: EncodingType.UTF8 });
+        showAlert({
+          title: 'Backup Saved',
+          message: `Saved ${fileName} to your selected folder.`,
+        });
+        return;
+      }
+
+      const targetDir = documentDirectory || cacheDirectory;
+      if (!targetDir) {
+        showAlert({ title: 'Backup Failed', message: 'Local storage directory is unavailable.' });
+        return;
+      }
+
+      const fileUri = `${targetDir}${fileName}`;
+      await writeAsStringAsync(fileUri, jsonContent, { encoding: EncodingType.UTF8 });
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'application/json',
+          dialogTitle: 'Save WealthifyPro Backup',
+          UTI: 'public.json',
+        });
+      } else {
+        showAlert({ title: 'Backup Saved', message: `Saved backup to ${fileUri}` });
+      }
+    } catch (error: any) {
+      showAlert({ title: 'Backup Failed', message: error?.message || 'Could not export local backup.' });
+    }
+  };
+
+  const handleLocalRestore = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['application/json', 'text/plain', '*/*'],
+        copyToCacheDirectory: true,
+      });
+
+      if (result.canceled || !result.assets || result.assets.length === 0) return;
+
+      const asset = result.assets[0];
+      let rawText = '';
+
+      if (Platform.OS === 'web') {
+        const response = await fetch(asset.uri);
+        rawText = await response.text();
+      } else {
+        rawText = await readAsStringAsync(asset.uri, { encoding: EncodingType.UTF8 });
+      }
+
+      const parsed = JSON.parse(rawText);
+      const backupData = parsed?.data;
+
+      const isValid =
+        backupData &&
+        typeof backupData === 'object' &&
+        Array.isArray(backupData?.notes?.folders) &&
+        Array.isArray(backupData?.notes?.notes) &&
+        Array.isArray(backupData?.ledgers?.folders) &&
+        Array.isArray(backupData?.ledgers?.ledgers) &&
+        Array.isArray(backupData?.emis?.folders) &&
+        Array.isArray(backupData?.emis?.emis);
+
+      if (!isValid) {
+        showAlert({
+          title: 'Invalid Backup File',
+          message: 'Please select a valid WealthifyPro JSON backup file.',
+        });
+        return;
+      }
+
+      const notesCount = backupData.notes.notes.length;
+      const ledgersCount = backupData.ledgers.ledgers.length;
+      const emisCount = backupData.emis.emis.length;
+      const backupDate = parsed?.createdAt ? new Date(parsed.createdAt).toLocaleString() : 'Unknown date';
+
+      showAlert({
+        title: 'Restore Local Backup?',
+        message: `Backup from: ${backupDate}\nItems: ${notesCount} notes, ${ledgersCount} ledgers, ${emisCount} EMIs.\n\nThis will replace your current local data.`,
+        showCancel: true,
+        confirmText: 'Restore',
+        onConfirm: () => {
+          useNoteStore.setState({
+            folders: backupData.notes.folders,
+            notes: backupData.notes.notes,
+          });
+          useLedgerStore.setState({
+            folders: backupData.ledgers.folders,
+            ledgers: backupData.ledgers.ledgers,
+          });
+          useEmiStore.setState({
+            folders: backupData.emis.folders,
+            emis: backupData.emis.emis,
+          });
+          setTimeout(() => {
+            showAlert({
+              title: 'Restore Complete',
+              message: 'Your notes, ledgers, and EMIs have been restored.',
+            });
+          }, 100);
+        },
+      });
+    } catch (error: any) {
+      showAlert({
+        title: 'Restore Failed',
+        message: error?.message || 'Could not read or parse the selected backup file.',
+      });
+    }
+  };
+
   const handleCheckUpdates = async () => {
     if (__DEV__) {
       showAlert({ title: 'Development Mode', message: 'OTA updates are not available in Expo Go or development builds. Please test this in the compiled APK.' });
@@ -163,6 +326,22 @@ export default function SettingsScreen() {
             description="View and logout other connected devices"
             left={props => <List.Icon {...props} icon="devices" />}
             onPress={() => router.push('/manage-devices')}
+          />
+        </List.Section>
+
+        <List.Section>
+          <List.Subheader>Local Backup</List.Subheader>
+          <List.Item
+            title="Backup Data Locally"
+            description="Export notes, ledgers & EMIs as a JSON file"
+            left={props => <List.Icon {...props} icon="database-export" color={theme.colors.primary} />}
+            onPress={handleLocalBackup}
+          />
+          <List.Item
+            title="Restore from Backup"
+            description="Import data from a saved WealthifyPro backup file"
+            left={props => <List.Icon {...props} icon="database-import" color={theme.colors.primary} />}
+            onPress={handleLocalRestore}
           />
         </List.Section>
 

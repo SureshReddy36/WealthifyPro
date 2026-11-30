@@ -15,6 +15,7 @@ import { useLedgerStore } from '@/store/ledgerStore';
 import { useEmiStore } from '@/store/emiStore';
 import { useSyncStore } from '@/store/syncStore';
 import { api, useAuthStore } from '@/store/authStore';
+import { useThemeStore, predefinedThemes } from '@/store/themeStore';
 
 function GlobalAlert() {
   const alertState = useAlertStore();
@@ -37,8 +38,6 @@ function GlobalAlert() {
 }
 
 const queryClient = new QueryClient();
-
-import { useThemeStore, predefinedThemes } from '@/store/themeStore';
 
 function useAutoSync() {
   useEffect(() => {

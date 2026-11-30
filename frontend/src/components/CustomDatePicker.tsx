@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Text, useTheme, Portal, Modal, Button } from 'react-native-paper';
 
 interface CustomDatePickerProps {
@@ -17,24 +17,27 @@ export default function CustomDatePicker({ visible, onDismiss, date, onConfirm, 
   const theme = useTheme();
   const [view, setView] = useState<'days' | 'months' | 'years'>('days');
   const [activeDate, setActiveDate] = useState(date || new Date());
-  
-  const scrollViewRef = useRef<ScrollView>(null);
+  const [prevVisible, setPrevVisible] = useState(visible);
 
-  useEffect(() => {
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
     if (visible) {
       setActiveDate(date || new Date());
       setView('days');
     }
-  }, [visible, date]);
+  }
+
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     if (view === 'years' && scrollViewRef.current) {
       const yearIndex = activeDate.getFullYear() - startYear;
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         scrollViewRef.current?.scrollTo({ y: Math.max(0, Math.floor(yearIndex / 3) * 60), animated: false });
       }, 100);
+      return () => clearTimeout(timer);
     }
-  }, [view]);
+  }, [view, activeDate, startYear]);
 
   const getDaysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
   const getFirstDayOfMonth = (year: number, month: number) => new Date(year, month, 1).getDay();

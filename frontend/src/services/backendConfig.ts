@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 export const REMOTE_CONFIG_URL =
-  'https://raw.githubusercontent.com/sureshreddy1485/WealthifyPro/main/backend-config.json';
+  'https://raw.githubusercontent.com/SureshReddy36/WealthifyPro/main/backend-config.json';
 
 const STORAGE_KEY = 'wealthify_backend_config_v1';
 const GITHUB_TIMEOUT_MS = 8000;

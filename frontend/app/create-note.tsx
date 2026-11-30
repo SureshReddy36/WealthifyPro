@@ -12,37 +12,20 @@ export default function CreateNoteScreen() {
   const theme = useTheme();
   const { folders, notes, addNote, editNote, addFolder } = useNoteStore();
 
-  const [name, setName] = useState('');
-  const [amount, setAmount] = useState('');
-  const [folderId, setFolderId] = useState<string | null>(initialFolderId || null);
-  const [startDate, setStartDate] = useState(new Date());
-  const [durationType, setDurationType] = useState('days');
-  const [duration, setDuration] = useState('');
+  const existingNote = editNoteId ? notes.find(n => n.id === editNoteId) : undefined;
+
+  const [name, setName] = useState(existingNote?.name ?? '');
+  const [amount, setAmount] = useState(existingNote ? existingNote.amount.toString() : '');
+  const [folderId, setFolderId] = useState<string | null>(existingNote?.folderId ?? initialFolderId ?? null);
+  const [startDate, setStartDate] = useState(existingNote ? new Date(existingNote.startDate) : new Date());
+  const [durationType, setDurationType] = useState<string>(existingNote?.durationType ?? 'days');
+  const [duration, setDuration] = useState(existingNote ? existingNote.duration.toString() : '');
 
   // Auto-Renew State
-  const [autoRenew, setAutoRenew] = useState(false);
-  const [autoRenewType, setAutoRenewType] = useState<'same' | 'custom_days' | 'compound'>('same');
-  const [autoRenewDays, setAutoRenewDays] = useState('');
-  const [autoRenewRate, setAutoRenewRate] = useState('2');
-
-  // Pre-fill state if we are editing an existing note
-  useEffect(() => {
-    if (editNoteId) {
-      const existingNote = notes.find(n => n.id === editNoteId);
-      if (existingNote) {
-        setName(existingNote.name);
-        setAmount(existingNote.amount.toString());
-        setFolderId(existingNote.folderId);
-        setStartDate(new Date(existingNote.startDate));
-        setDurationType(existingNote.durationType);
-        setDuration(existingNote.duration.toString());
-        if (existingNote.autoRenew !== undefined) setAutoRenew(existingNote.autoRenew);
-        if (existingNote.autoRenewType) setAutoRenewType(existingNote.autoRenewType);
-        if (existingNote.autoRenewDays) setAutoRenewDays(existingNote.autoRenewDays.toString());
-        if (existingNote.autoRenewRate) setAutoRenewRate(existingNote.autoRenewRate.toString());
-      }
-    }
-  }, [editNoteId, notes]);
+  const [autoRenew, setAutoRenew] = useState(existingNote?.autoRenew ?? false);
+  const [autoRenewType, setAutoRenewType] = useState<'same' | 'custom_days' | 'compound'>(existingNote?.autoRenewType ?? 'same');
+  const [autoRenewDays, setAutoRenewDays] = useState(existingNote?.autoRenewDays ? existingNote.autoRenewDays.toString() : '');
+  const [autoRenewRate, setAutoRenewRate] = useState(existingNote?.autoRenewRate ? existingNote.autoRenewRate.toString() : '2');
 
   // UI state
   const [isFolderMenuVisible, setFolderMenuVisible] = useState(false);

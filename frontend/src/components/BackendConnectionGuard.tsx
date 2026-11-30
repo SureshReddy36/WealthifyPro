@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Text, useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ export default function BackendConnectionGuard({ children }: { children: React.R
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef(true);
+  const connectBackendRef = useRef<(currentAttempt: number) => Promise<void>>(async () => {});
 
   const clearRetryTimer = () => {
     if (retryTimerRef.current) {
@@ -22,7 +23,7 @@ export default function BackendConnectionGuard({ children }: { children: React.R
     }
   };
 
-  const connectBackend = async (currentAttempt: number) => {
+  const connectBackend = useCallback(async (currentAttempt: number) => {
     clearRetryTimer();
     if (!isMountedRef.current) return;
 
@@ -44,13 +45,20 @@ export default function BackendConnectionGuard({ children }: { children: React.R
       if (!isMountedRef.current) return;
       const nextAttempt = currentAttempt + 1;
       setAttempt(nextAttempt);
-      connectBackend(nextAttempt);
+      void connectBackendRef.current(nextAttempt);
     }, RETRY_DELAY_MS);
-  };
+  }, []);
+
+  useEffect(() => {
+    connectBackendRef.current = connectBackend;
+  }, [connectBackend]);
 
   useEffect(() => {
     isMountedRef.current = true;
-    connectBackend(1);
+    const init = async () => {
+      await connectBackend(1);
+    };
+    void init();
 
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
@@ -63,7 +71,7 @@ export default function BackendConnectionGuard({ children }: { children: React.R
       clearRetryTimer();
       subscription.remove();
     };
-  }, []);
+  }, [connectBackend]);
 
   const handleRetryNow = () => {
     const nextAttempt = attempt + 1;

@@ -3,7 +3,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-import Constants from 'expo-constants';
 import * as Crypto from 'expo-crypto';
 import { useNoteStore } from './noteStore';
 import { useLedgerStore } from './ledgerStore';

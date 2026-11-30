@@ -166,6 +166,9 @@ Sent via WealthifyPro`;
     }
   };
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchActive, setIsSearchActive] = useState(false);
+
   if (!folder) {
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
@@ -174,9 +177,6 @@ Sent via WealthifyPro`;
       </View>
     );
   }
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isSearchActive, setIsSearchActive] = useState(false);
 
   const filteredLedgers = ledgers.filter(l => 
     l.id.toLowerCase().includes(searchQuery.toLowerCase()) || 

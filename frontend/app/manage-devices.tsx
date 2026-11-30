@@ -25,10 +25,6 @@ export default function ManageDevicesScreen() {
   const [alertConfig, setAlertConfig] = useState({ visible: false, title: '', message: '' });
   const showAlert = (title: string, message: string) => setAlertConfig({ visible: true, title, message });
 
-  useEffect(() => {
-    fetchDevices();
-  }, []);
-
   const fetchDevices = async () => {
     try {
       const res = await api.get('/users/devices');
@@ -47,6 +43,13 @@ export default function ManageDevicesScreen() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const loadDevices = async () => {
+      await fetchDevices();
+    };
+    void loadDevices();
+  }, []);
 
   const openRevokeDialog = (deviceId: string) => {
     setIsRevokeAll(false);
